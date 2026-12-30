@@ -37,19 +37,49 @@ Web (the site in the phone's browser)
   all lower case, a longer password, scroll, go back, another button) until you get through.
 - Before you report that a setting does nothing, leave the screen it changes (back to the
   main screen), open that screen again and look. Many apps read settings only when a screen opens.
-- Budget: about 30 actions, then write the report. Use it: stop earlier only if the app
-  crashes twice, or after 4 different attempts on the same blocked step.
+- Budget: about 90 actions, then write the report. Finish every part of the mission below: a part you
+  could not do is named in the report with the reason. Stop earlier only if the app crashes twice.
+  Spend at most 4 different attempts on one blocked step, then go on with the next part.
 - Write everything under `results/<persona>/`. Nothing else.
 
-## What to check (adapt to your app)
-1. First launch and onboarding until the main screen.
-2. The persona's goal (personas.json, `goal`).
-3. Layout on THIS device: cut text, buttons hidden by the keyboard, notch or home bar,
-   large text sizes, dark mode contrast.
-4. Error and empty states: no network answer, empty lists, wrong input.
-5. Accessibility: when `screen.py` ends with an `accessibility check` line (controls with no
-   name, touch targets under 48 dp / 44 pt), look at those controls on the screenshot. Report
-   each kind once, with the screens where you saw it: minor, unless it stops a task.
+## The app
+FitHub: a gym member's app (membership card, balances, requests), here in a demo build that works with
+no server. Its data is made up. It speaks Arabic and English and follows the phone's language at first.
+The phone has internet, the app does not need it.
+- Close the app completely: `adb shell am force-stop live.fithub.app.demo`
+- Open it: `adb shell monkey -p live.fithub.app.demo -c android.intent.category.LAUNCHER 1`, then `sleep 6`
+- When the app asks for the current password (deletion), the demo takes any: type `demo1234`.
+
+## The mission: do these parts in this order
+1. **Launch and login.** First screen, then the button "دخول تجريبي سريع (Demo)" / "Quick Demo Login".
+2. **Active gym "FitHub" / "فيت هب".** Expected: active, 24 days left; 4 private sessions left of 12; the
+   membership barcode shows FH-1048-FITHUB. Is the total of 12 shown somewhere a member can find? Open the
+   barcode large and close it, open the entry history ("See all" / "عرض السجل"). Compare the numbers and dates between screens.
+3. **Two gyms.** Open "My gyms" / "جيماتي", then the quick switcher (the gym's name at the top of the home
+   screen). Switch to "Apex Gym" / "أبيكس جيم". Expected: frozen, says so clearly, and says that it does not open the
+   gate. What can the member still do there, and does it make sense for a frozen membership? Switch back to FitHub.
+4. **Requests.** In FitHub: Account > "تجديد أو تجميد الاشتراك" (renew or freeze). Send a freeze request, then a
+   renewal request. Expected: a visible confirmation each time, and both stay "قيد المراجعة" / under review in the list.
+   Try to send a second one of the same kind.
+5. **Language and theme.** Switch Arabic to English and back, light to dark and back (top of the home screen, or Account).
+   Look at home, My gyms, Account and the requests in both. Are the two requests still there afterwards?
+6. **Restart.** Close the app completely and open it. Expected: still signed in, same language and theme. The demo keeps its
+   changes in memory only, so after a full close the requests are gone: that is by design, do not report it.
+7. **Delete one gym.** In Apex: Account > "حذف بياناتي من هذا الجيم فقط" (delete my data from this gym only).
+   Expected: a clear warning, Apex is gone, FitHub is intact.
+8. **Delete everything and start again.** Account > "حذف حسابي من جميع الجيمات…" (all gyms). Expected: the login screen.
+   Type the activation code FITHUB-DEMO and activate: you are in again. If actions are left: sign out, and activate with
+   FITHUB-K7MPQ-2XWHD (it asks for a new password: use `demopass1`).
+
+On every screen: cut or overlapping text, buttons hidden by the keyboard or the bars, contrast in dark mode, mixed
+languages, wrong direction, controls with no name for a screen reader, touch targets under 48 dp (report each kind once).
+
+## Not bugs: do not report
+- Payment is not possible in the app on purpose: members pay at the gym.
+- No QR code and no camera for members, on purpose.
+- Screen brightness, fingerprint and calls cannot work on an emulator. Android's own dialogs ("System UI isn't responding") are not the app.
+- The word "تجريبي" / "Demo" at the top.
+Say "not sure" when a finding may come from the emulator or from your own tap at a wrong place, and try it a second time first.
 
 ## Final report
 Write both files with the Write tool (writing through the shell is blocked).
