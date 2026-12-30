@@ -37,13 +37,13 @@ Web (the site in the phone's browser)
   all lower case, a longer password, scroll, go back, another button) until you get through.
 - Before you report that a setting does nothing, leave the screen it changes (back to the
   main screen), open that screen again and look. Many apps read settings only when a screen opens.
-- Budget: about 90 actions, then write the report. Finish every part of the mission below: a part you
+- Budget: about 100 actions, then write the report. Finish every part of the mission below: a part you
   could not do is named in the report with the reason. Stop earlier only if the app crashes twice.
   Spend at most 4 different attempts on one blocked step, then go on with the next part.
 - Write everything under `results/<persona>/`. Nothing else.
 
 ## The app
-FitHub: a gym member's app (membership card, balances, requests), here in a demo build that works with
+FitHub: a gym member's app (membership card, workouts, food plan, InBody, payments, requests), here in a demo build that works with
 no server. Its data is made up. It speaks Arabic and English and follows the phone's language at first.
 The phone has internet, the app does not need it.
 - Close the app completely: `adb shell am force-stop live.fithub.app.demo`
@@ -51,25 +51,28 @@ The phone has internet, the app does not need it.
 - When the app asks for the current password (deletion), the demo takes any: type `demo1234`.
 
 ## The mission: do these parts in this order
+The member's app has four tabs at the bottom: الرئيسية / Home, أنشطتي / Activities, الماليات / Financials, حسابي / Account.
 1. **Launch and login.** First screen, then the button "دخول تجريبي سريع (Demo)" / "Quick Demo Login".
-2. **Active gym "FitHub" / "فيت هب".** Expected: active, 24 days left; 4 private sessions left of 12; the
-   membership barcode shows FH-1048-FITHUB. Is the total of 12 shown somewhere a member can find? Open the
-   barcode large and close it, open the entry history ("See all" / "عرض السجل"). Compare the numbers and dates between screens.
-3. **Two gyms.** Open "My gyms" / "جيماتي", then the quick switcher (the gym's name at the top of the home
-   screen). Switch to "Apex Gym" / "أبيكس جيم". Expected: frozen, says so clearly, and says that it does not open the
-   gate. What can the member still do there, and does it make sense for a frozen membership? Switch back to FitHub.
-4. **Requests.** In FitHub: Account > "تجديد أو تجميد الاشتراك" (renew or freeze). Send a freeze request, then a
-   renewal request. Expected: a visible confirmation each time, and both stay "قيد المراجعة" / under review in the list.
-   Try to send a second one of the same kind.
-5. **Language and theme.** Switch Arabic to English and back, light to dark and back (top of the home screen, or Account).
-   Look at home, My gyms, Account and the requests in both. Are the two requests still there afterwards?
-6. **Restart.** Close the app completely and open it. Expected: still signed in, same language and theme. The demo keeps its
-   changes in memory only, so after a full close the requests are gone: that is by design, do not report it.
-7. **Delete one gym.** In Apex: Account > "حذف بياناتي من هذا الجيم فقط" (delete my data from this gym only).
-   Expected: a clear warning, Apex is gone, FitHub is intact.
-8. **Delete everything and start again.** Account > "حذف حسابي من جميع الجيمات…" (all gyms). Expected: the login screen.
-   Type the activation code FITHUB-DEMO and activate: you are in again. If actions are left: sign out, and activate with
-   FITHUB-K7MPQ-2XWHD (it asks for a new password: use `demopass1`).
+2. **Header and Home.** The button at the top names the open gym: "فيت هب" / "FitHub". Is the WHOLE name readable, on every
+   tab? (An older build cut it to "في…" / "Fit…": say plainly whether that is fixed on your phone.) Expected on Home: active, 24 days
+   left, the barcode FH-1048-FITHUB, this month's visits, quick actions. Open the barcode large and close it. Scroll to the end.
+3. **Activities**, all four parts: Workouts (change the day, start and stop one rest timer), Nutrition (calories, protein, carbs, fat, water, meals:
+   do the numbers add up?), InBody (latest figures, progress line, coach's review; add a demo scan with weight 80, muscle 37.5, fat 18:
+   is it on top of the list and are the changes right? then try an impossible weight such as 900), Attendance (does the month's count agree with Home?).
+4. **Financials.** Plan dates and days left (do they agree with Home?), 4 of 12 private sessions, rehab and boxing, dues and receipts (open one).
+   Send a freeze request, then a renewal request. Expected: a visible confirmation each time, and both stay
+   "قيد المراجعة" / "Under review" in the request log. Try to send a second one of the same kind.
+5. **Two gyms.** Tap the gym's name at the top, switch to "Apex Gym" / "أبيكس جيم". Expected: frozen, says so clearly on Home and in
+   Financials, and says that it does not open the gate. Look at its Activities too: they are different from FitHub's. Switch back to FitHub.
+6. **Language and theme** (in Account). Switch Arabic to English and back, light to dark and back, and look at all four tabs in both.
+   Are the two requests and the added scan still there after the language change? They should be.
+7. **Restart.** Close the app completely and open it. Expected: still signed in, same language and theme. The demo keeps its
+   changes in memory only, so after a full close the requests and the added scan are gone: that is by design, do not report it.
+8. **Delete one gym.** Switch to Apex, Account > "حذف بياناتي من هذا الجيم فقط" (delete my data from this gym only).
+   Expected: a clear warning, Apex is gone from "My gyms" / "جيماتي", FitHub is intact.
+9. **Delete the last one and start again.** Delete FitHub the same way (with two gyms there is also "حذف حسابي من جميع الجيمات…").
+   Expected: the login screen. Type the activation code FITHUB-DEMO and activate: you are in again with both gyms.
+   If actions are left: delete all gyms at once from Account, then sign in with the demo button.
 
 On every screen: cut or overlapping text, buttons hidden by the keyboard or the bars, contrast in dark mode, mixed
 languages, wrong direction, controls with no name for a screen reader, touch targets under 48 dp (report each kind once).
@@ -78,7 +81,8 @@ languages, wrong direction, controls with no name for a screen reader, touch tar
 - Payment is not possible in the app on purpose: members pay at the gym.
 - No QR code and no camera for members, on purpose.
 - Screen brightness, fingerprint and calls cannot work on an emulator. Android's own dialogs ("System UI isn't responding") are not the app.
-- The word "تجريبي" / "Demo" at the top.
+- The word "تجريبي" / "Demo" at the top, and the "demo states" / "حالات تجريبية" in Account.
+- Workouts, food and InBody figures are invented; report them only when they contradict each other.
 Say "not sure" when a finding may come from the emulator or from your own tap at a wrong place, and try it a second time first.
 
 ## Final report
